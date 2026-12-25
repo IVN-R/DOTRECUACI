@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Soporte iOS PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NEXA">
+    <!-- Soporte Android / Chrome PWA -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0369a1">
+    <title>NEXA</title>
+    <style>
+        :root {
+            /* Variante Zona B: Celeste predominante + Naranja armónico */
+            --primary: #0284c7;         /* Celeste intenso predominante */
+            --primary-dark: #0369a1;    /* Celeste profundo */
+            --primary-soft: #e0f2fe;    /* Tinte celeste suave */
+            --primary-border: #bae6fd;  /* Borde celeste */
+
+            --sky: #ea580c;             /* Naranja cálido complementario */
+            --sky-dark: #c2410c;        /* Naranja profundo */
+            --sky-soft: #fff7ed;        /* Fondo naranja pastel */
+            --sky-border: #fed7aa;      /* Borde naranja */
+
+            --bg: #f8fafc;              /* Fondo neutro limpio */
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-muted: #64748b;
+
+            --paid-bg: #dcfce7;
+            --paid-text: #166534;
+            --pending-bg: #ffedd5;
+            --pending-text: #9a3412;
+            --overdue-bg: #fee2e2;
+            --overdue-text: #991b1b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 50px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+            color: white;
+            padding: 14px 20px;
+            padding-top: max(14px, env(safe-area-inset-top));
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.24);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        /* Selector de Mes */
+        .month-navigator {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .month-navigator button {
+            background: transparent;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .month-navigator button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .month-navigator input[type="month"] {
+            background: transparent;
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 4px 6px;
+            cursor: pointer;
+            color-scheme: dark;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Banner informativo de mes en azul celeste armónico */
+        .month-banner {
+            background: linear-gradient(to right, var(--sky-soft), #f0f9ff);
+            border: 1px solid var(--sky-border);
+            color: var(--sky-dark);
+            padding: 11px 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Dashboard Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--primary);
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+        }
+
+        .stat-card.sky-accent { border-top-color: var(--sky); }
+        .stat-card.paid { border-top-color: #16a34a; }
+        .stat-card.pending { border-top-color: #f97316; }
+        .stat-card.overdue { border-top-color: #dc2626; }
+
+        .stat-card .label {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .stat-card .value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-top: 4px;
+            color: var(--text);
+        }
+
+        .stat-card.sky-accent .value { color: var(--sky-dark); }
+        .stat-card.paid .value { color: var(--paid-text); }
+        .stat-card.pending .value { color: var(--primary-dark); }
+        .stat-card.overdue .value { color: var(--overdue-text); }
+
+        /* Controls & Actions */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            min-width: 260px;
+        }
+
+        input[type="text"], input[type="number"], input[type="tel"], input[type="date"], select {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: white;
+            color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+        }
+
+        .search-filter input {
+            flex: 1;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        button {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 2px 4px rgba(2, 132, 199, 0.25);
+        }
+        .btn-primary:hover { background-color: var(--primary-dark); }
+
+        .btn-sky {
+            background-color: var(--sky);
+            color: white;
+            box-shadow: 0 2px 4px rgba(2, 132, 199, 0.22);
+        }
+        .btn-sky:hover { background-color: var(--sky-dark); }
+
+        .btn-secondary {
+            background-color: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover {
+            background-color: var(--primary-soft);
+            border-color: var(--primary-border);
+        }
+
+        .btn-whatsapp {
+            background-color: #16a34a;
+            color: white;
+        }
+        .btn-whatsapp:hover { background-color: #15803d; }
+
+        .btn-sm {
+            padding: 6px 9px;
+            font-size: 0.82rem;
+        }
+
+        .btn-save-file {
+            background-color: var(--sky);
+            color: white;
+            position: relative;
+        }
+        .btn-save-file:hover { background-color: var(--sky-dark); }
+        .btn-save-file.has-changes {
+            background-color: #d97706;
+            animation: pulseSave 2s infinite;
+        }
+        @keyframes pulseSave {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
+            50% { box-shadow: 0 0 0 6px rgba(217, 119, 6, 0); }
+        }
+
+        .lock-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .lock-badge {
+            font-size: 0.82rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        .lock-badge.locked {
+            background: #ffedd5;
+            color: #9a3412;
+            border: 1px solid #fdba74;
+        }
+        .lock-badge.unlocked {
+            background: #ffffff;
+            color: var(--sky-dark);
+            border: 1px solid var(--sky-border);
+        }
+
+        .sync-status {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* Excel-style Table */
+        .table-wrapper {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: var(--primary-soft);
+            color: #0c4a6e;
+            font-weight: 700;
+            padding: 12px 10px;
+            border-bottom: 2px solid var(--primary-border);
+            border-right: 1px solid var(--primary-border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            border-right: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        tr:hover {
+            background-color: #f0f9ff;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-block;
+            cursor: pointer;
+            user-select: none;
+            text-align: center;
+            min-width: 88px;
+        }
+
+        .badge-Pagado { background-color: var(--paid-bg); color: var(--paid-text); border: 1px solid #86efac; }
+        .badge-Pendiente { background-color: var(--pending-bg); color: var(--pending-text); border: 1px solid #fdba74; }
+        .badge-Vencido { background-color: var(--overdue-bg); color: var(--overdue-text); border: 1px solid #fca5a5; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 490px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+            border-top: 4px solid var(--primary);
+        }
+
+        .modal h2 {
+            margin-top: 0;
+            font-size: 1.18rem;
+            color: var(--primary-dark);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #334155;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+
+        /* Lista de planes en modal de configuración */
+        .plan-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .plan-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            padding: 8px 10px;
+            border-radius: 8px;
+        }
+
+        .plan-item-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plan-item-name {
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: var(--text);
+        }
+
+        .plan-item-price {
+            font-size: 0.82rem;
+            color: var(--sky-dark);
+            font-weight: 600;
+        }
+
+        .add-plan-box {
+            background: var(--sky-soft);
+            border: 1px solid var(--sky-border);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .btn-maps {
+            background-color: #2563eb;
+            color: white;
+        }
+        .btn-maps:hover { background-color: #1d4ed8; }
+
+        .btn-photo {
+            background-color: #7c3aed;
+            color: white;
+        }
+        .btn-photo:hover { background-color: #6d28d9; }
+
+        .photo-preview-box {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px dashed var(--border);
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .photo-preview-box img {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .thumb-cell-img {
+            width: 38px;
+            height: 38px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--primary-border);
+            cursor: pointer;
+            vertical-align: middle;
+        }
+
+        .photo-lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 16px;
+            gap: 12px;
+        }
+        .photo-lightbox.active { display: flex; }
+        .photo-lightbox img {
+            max-width: 95vw;
+            max-height: 78vh;
+            border-radius: 10px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+            background: #fff;
+        }
+        .photo-lightbox-caption {
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            header { justify-content: center; text-align: center; }
+            .btn-group { width: 100%; }
+            .btn-group button { flex: 1; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🌐 NEXA</h1>
+    <div class="month-navigator">
+        <button onclick="changeMonth(-1)" title="Mes anterior">◀</button>
+        <input type="month" id="monthPicker" onchange="onMonthChange()">
+        <button onclick="changeMonth(1)" title="Mes siguiente">▶</button>
+    </div>
+</header>
+
+<div class="container">
+    <!-- Banner del mes activo -->
+    <div class="month-banner">
+        <div class="lock-bar">
+            <span>📅 Registro de: <strong id="currentMonthLabel">-</strong></span>
+            <span id="monthLockStatus" class="lock-badge unlocked">🔓 Mes abierto</span>
+            <button id="toggleLockBtn" class="btn-secondary btn-sm" onclick="toggleMonthLock()">🔒 Proteger mes</button>
+        </div>
+        <button class="btn-sky btn-sm" onclick="copyFromPreviousMonth()">📋 Copiar clientes del mes anterior</button>
+    </div>
+
+    <div class="sync-status">
+        <span id="lastSavedLabel">✅ Guardado automático en dispositivo activo</span>
+        <span id="linkedFileLabel">📁 Archivo maestro: Sin vincular (usa "Guardar en Archivos")</span>
+    </div>
+
+    <!-- Resumen -->
+    <div class="summary-grid">
+        <div class="stat-card sky-accent">
+            <div class="label">Clientes del Mes</div>
+            <div class="value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card paid">
+            <div class="label">Recaudado</div>
+            <div class="value" id="stat-paid">Q0.00</div>
+        </div>
+        <div class="stat-card pending">
+            <div class="label">Pendiente</div>
+            <div class="value" id="stat-pending">Q0.00</div>
+        </div>
+        <div class="stat-card overdue">
+            <div class="label">Vencido</div>
+            <div class="value" id="stat-overdue">Q0.00</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">% Cobrado</div>
+            <div class="value" id="stat-rate">0%</div>
+        </div>
+    </div>
+
+    <!-- Barra de herramientas -->
+    <div class="toolbar">
+        <div class="search-filter">
+            <input type="text" id="searchInput" placeholder="Buscar nombre, sector, dirección o teléfono..." oninput="renderTable()">
+            <select id="sectorFilter" onchange="renderTable()">
+                <option value="Todos">Todos los sectores</option>
+            </select>
+            <select id="statusFilter" onchange="renderTable()">
+                <option value="Todos">Todos</option>
+                <option value="Pagado">Pagados</option>
+                <option value="Pendiente">Pendientes</option>
+                <option value="Vencido">Vencidos</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button class="btn-primary" id="addClientBtn" onclick="openModal()">+ Agregar Cliente</button>
+            <button class="btn-secondary" onclick="openSectorsModal()">📍 Sectores</button>
+            <button class="btn-secondary" onclick="openPlansModal()">⚙️ Planes</button>
+            <button class="btn-save-file" id="saveToFilesBtn" onclick="saveMasterFile()">💾 Guardar en Archivos</button>
+            <button class="btn-secondary" onclick="exportCSV()">📥 Excel (CSV)</button>
+            <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📂 Abrir Archivo</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+        </div>
+    </div>
+
+    <!-- Tabla estilo Excel -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Teléfono</th>
+                    <th>Sector</th>
+                    <th>Dirección</th>
+                    <th>Plan</th>
+                    <th>Monto</th>
+                    <th>Día Corte</th>
+                    <th>Estado (Toca)</th>
+                    <th>Fecha Pago</th>
+                    <th>Mapa / Foto</th>
+                    <th>Notas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Filas dinámicas -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Agregar / Editar Cliente -->
+<div class="modal-overlay" id="clientModal">
+    <div class="modal">
+        <h2 id="modalTitle">Nuevo Cliente</h2>
+        <input type="hidden" id="clientId">
+        <div class="form-group">
+            <label>Nombre Completo *</label>
+            <input type="text" id="clientName" placeholder="Ej. Juan Pérez">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Teléfono / WhatsApp</label>
+                <input type="tel" id="clientPhone" placeholder="Ej. 55551234">
+            </div>
+            <div class="form-group">
+                <label>Día de Corte / Pago</label>
+                <input type="number" id="clientCutDay" min="1" max="31" placeholder="Ej. 15">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>Sector / Colonia</span>
+                    <a href="#" onclick="event.preventDefault(); openSectorsModal(true);" style="font-size:0.78rem; color:var(--primary); text-decoration:none; font-weight:700;">+ Añadir sector</a>
+                </label>
+                <select id="clientSector">
+                    <!-- Opciones dinámicas -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Dirección / Referencia escrita *</label>
+                <input type="text" id="clientAddress" placeholder="Ej. Casa #14, frente a tienda">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>📍 Enlace Google Maps o Coordenadas (para técnicos)</label>
+            <div style="display:flex; gap:6px;">
+                <input type="text" id="clientMapsUrl" placeholder="Pega enlace de Maps o coordenadas (ej. 14.895, -91.612)">
+                <button type="button" class="btn-secondary btn-sm" onclick="captureCurrentGPS()" title="Usar mi ubicación GPS actual">📡 GPS</button>
+                <button type="button" class="btn-maps btn-sm" onclick="previewMapsInput()" title="Probar ubicación en Maps">🗺️</button>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>📷 Foto de Referencia (casa / fachada / poste)</label>
+            <input type="file" id="clientPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)">
+            <input type="hidden" id="clientPhotoData">
+            <div id="photoPreviewContainer" class="photo-preview-box" style="display:none;">
+                <img id="clientPhotoPreview" src="" alt="Vista previa" onclick="openPhotoLightbox(this.src, document.getElementById('clientName').value || 'Vista previa')">
+                <div style="flex:1; font-size:0.8rem; color:var(--text-muted);">
+                    Foto lista (optimizada automáticamente). Toca la imagen para ampliar.
+                </div>
+                <button type="button" class="btn-secondary btn-sm" onclick="clearClientPhoto()">🗑️ Quitar</button>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Plan Contratado</label>
+                <select id="clientPlan" onchange="updateDefaultPrice()">
+                    <!-- Opciones dinámicas -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Monto Mensual *</label>
+                <input type="number" id="clientAmount" step="0.01" placeholder="150.00">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Estado en este mes</label>
+                <select id="clientStatus" onchange="togglePaymentDateField()">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Pagado">Pagado</option>
+                    <option value="Vencido">Vencido</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Fecha de Pago</label>
+                <input type="date" id="clientPaymentDate">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Notas adicionales</label>
+            <input type="text" id="clientNotes" placeholder="Ej. Transferencia bancaria / IP fija">
+        </div>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+            <button class="btn-primary" onclick="saveClient()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Configurar Planes -->
+<div class="modal-overlay" id="plansModal">
+    <div class="modal">
+        <h2>⚙️ Configurar Planes de Internet</h2>
+        <div class="plan-list" id="plansListContainer">
+            <!-- Lista de planes -->
+        </div>
+        <div class="add-plan-box">
+            <input type="hidden" id="editPlanIndex" value="-1">
+            <div class="form-row">
+                <div class="form-group" style="margin-bottom:8px;">
+                    <label>Nombre del Plan *</label>
+                    <input type="text" id="planNameInput" placeholder="Ej. Fibra 60MB">
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                    <label>Precio Mensual *</label>
+                    <input type="number" id="planPriceInput" step="0.01" placeholder="225.00">
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button class="btn-secondary btn-sm" id="cancelPlanEditBtn" style="display:none;" onclick="resetPlanForm()">Cancelar edición</button>
+                <button class="btn-primary btn-sm" id="savePlanBtn" onclick="savePlan()">+ Guardar Plan</button>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-sky" onclick="closePlansModal()">Listo</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Configurar Sectores -->
+<div class="modal-overlay" id="sectorsModal">
+    <div class="modal">
+        <h2>📍 Configurar Sectores / Zonas</h2>
+        <div class="plan-list" id="sectorsListContainer">
+            <!-- Lista de sectores -->
+        </div>
+        <div class="add-plan-box">
+            <input type="hidden" id="editSectorIndex" value="-1">
+            <div class="form-group" style="margin-bottom:8px;">
+                <label>Nombre del Sector / Colonia / Aldea *</label>
+                <input type="text" id="sectorNameInput" placeholder="Ej. Sector Centro, Aldea La Cruz, Zona 2">
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button class="btn-secondary btn-sm" id="cancelSectorEditBtn" style="display:none;" onclick="resetSectorForm()">Cancelar edición</button>
+                <button class="btn-primary btn-sm" id="saveSectorBtn" onclick="saveSectorItem()">+ Guardar Sector</button>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-sky" onclick="closeSectorsModal()">Listo</button>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox para ver Foto de Referencia en grande -->
+<div class="photo-lightbox" id="photoLightbox" onclick="if(event.target===this) closePhotoLightbox()">
+    <img id="lightboxImg" src="" alt="Foto de referencia">
+    <div class="photo-lightbox-caption" id="lightboxCaption"></div>
+    <button class="btn-primary" onclick="closePhotoLightbox()">Cerrar vista</button>
+</div>
+
+<script>
+    const STORAGE_KEY = 'internet_billing_zona_b_monthly_v1';
+    const PLANS_KEY = 'internet_billing_zona_b_plans_v1';
+    const SECTORS_KEY = 'internet_billing_zona_b_sectors_v1';
+    const LOCK_KEY = 'internet_billing_zona_b_locks_v1';
+    const CURRENCY = 'Q';
+
+    const DEFAULT_PLANS = [
+        { name: 'Básico 20MB', price: 150 },
+        { name: 'Estándar 50MB', price: 200 },
+        { name: 'Premium 100MB', price: 300 }
+    ];
+
+    const DEFAULT_SECTORS = [
+        'Centro',
+        'Zona 1',
+        'Zona 2'
+    ];
+
+    let memoryDB = null;
+    function readDB() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) return JSON.parse(raw);
+
+            return null;
+        } catch (e) {
+            return memoryDB;
+        }
+    }
+
+    let plans = [];
+    try {
+        plans = JSON.parse(localStorage.getItem(PLANS_KEY)) || [...DEFAULT_PLANS];
+    } catch (e) {
+        plans = [...DEFAULT_PLANS];
+    }
+
+    function savePlansToStorage(triggerDirty = true) {
+        try {
+            localStorage.setItem(PLANS_KEY, JSON.stringify(plans));
+        } catch (e) {}
+        populatePlanSelect();
+        if (triggerDirty) markUnsaved(true);
+    }
+
+    let sectors = [];
+    try {
+        sectors = JSON.parse(localStorage.getItem(SECTORS_KEY)) || [...DEFAULT_SECTORS];
+    } catch (e) {
+        sectors = [...DEFAULT_SECTORS];
+    }
+
+    function saveSectorsToStorage(triggerDirty = true) {
+        try {
+            localStorage.setItem(SECTORS_KEY, JSON.stringify(sectors));
+        } catch (e) {}
+        populateSectorSelect();
+        renderTable();
+        if (triggerDirty) markUnsaved(true);
+    }
+
+    let lockedMonths = {};
+    try {
+        lockedMonths = JSON.parse(localStorage.getItem(LOCK_KEY)) || {};
+    } catch (e) { lockedMonths = {}; }
+
+    let hasUnsavedFileChanges = false;
+    let fileHandle = null;
+    const MASTER_FILENAME = 'NEXA_Maestro.json';
+
+    function markUnsaved(isDirty) {
+        hasUnsavedFileChanges = isDirty;
+        const btn = document.getElementById('saveToFilesBtn');
+        const label = document.getElementById('lastSavedLabel');
+        if (isDirty) {
+            btn.classList.add('has-changes');
+            btn.textContent = '💾 Guardar cambios en Archivos *';
+            label.textContent = '⚠️ Cambios guardados en app — falta actualizar copia en Archivos';
+        } else {
+            btn.classList.remove('has-changes');
+            btn.textContent = '💾 Guardar en Archivos';
+            const nowTime = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            label.textContent = `✅ Copia en Archivos actualizada (${nowTime})`;
+        }
+    }
+
+    function writeDB(data, triggerDirty = true) {
+        memoryDB = data;
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+        if (triggerDirty) {
+            markUnsaved(true);
+        }
+    }
+
+    function saveLocks() {
+        try {
+            localStorage.setItem(LOCK_KEY, JSON.stringify(lockedMonths));
+        } catch (e) {}
+    }
+
+    function isMonthLocked(ym) {
+        if (lockedMonths.hasOwnProperty(ym)) {
+            return lockedMonths[ym];
+        }
+        return ym < getCurrentYearMonth();
+    }
+
+    function toggleMonthLock() {
+        const currentState = isMonthLocked(selectedMonth);
+        if (currentState) {
+            if (!confirm(`¿Desbloquear ${formatMonthName(selectedMonth)} para editar o agregar clientes? Los demás meses seguirán intactos.`)) return;
+            lockedMonths[selectedMonth] = false;
+        } else {
+            lockedMonths[selectedMonth] = true;
+        }
+        saveLocks();
+        renderTable();
+    }
+
+    function guardMonthEditable() {
+        if (isMonthLocked(selectedMonth)) {
+            alert(`El mes de ${formatMonthName(selectedMonth)} está protegido para evitar cambios accidentales. Toca "🔓 Desbloquear mes" si deseas modificarlo.`);
+            return false;
+        }
+        return true;
+    }
+
+    function getCurrentYearMonth() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        return `${y}-${m}`;
+    }
+
+    function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(isoDate) {
+        if (!isoDate) return '-';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatMonthName(ym) {
+        const [year, month] = ym.split('-');
+        const months = [
+            'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+            'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+        ];
+        return `${months[parseInt(month, 10) - 1]} ${year}`;
+    }
+
+    let db = readDB() || {};
+    let selectedMonth = getCurrentYearMonth();
+
+    if (Object.keys(db).length === 0) {
+        db[selectedMonth] = [
+            {
+                id: 1,
+                name: "Ejemplo: Carlos Mendoza",
+                phone: "55551234",
+                address: "Sector Centro, Calle Principal",
+                plan: plans[1] ? plans[1].name : "Estándar 50MB",
+                amount: plans[1] ? plans[1].price : 200,
+                cutDay: "15",
+                status: "Pendiente",
+                paymentDate: "",
+                notes: "Cliente puntual"
+            }
+        ];
+        writeDB(db, false);
+    }
+
+    function populatePlanSelect(selectedValue = null) {
+        const select = document.getElementById('clientPlan');
+        select.innerHTML = '';
+        plans.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.name;
+            opt.textContent = `${p.name} (${CURRENCY}${parseFloat(p.price).toFixed(2)})`;
+            select.appendChild(opt);
+        });
+        const customOpt = document.createElement('option');
+        customOpt.value = 'Personalizado';
+        customOpt.textContent = 'Personalizado (otro monto)';
+        select.appendChild(customOpt);
+
+        if (selectedValue) {
+            const exists = Array.from(select.options).some(o => o.value === selectedValue);
+            if (!exists) {
+                const legacyOpt = document.createElement('option');
+                legacyOpt.value = selectedValue;
+                legacyOpt.textContent = selectedValue;
+                select.insertBefore(legacyOpt, customOpt);
+            }
+            select.value = selectedValue;
+        }
+    }
+
+    /* Gestión de Planes */
+    function openPlansModal() {
+        resetPlanForm();
+        renderPlansList();
+        document.getElementById('plansModal').classList.add('active');
+    }
+
+    function closePlansModal() {
+        document.getElementById('plansModal').classList.remove('active');
+    }
+
+    function renderPlansList() {
+        const container = document.getElementById('plansListContainer');
+        container.innerHTML = '';
+        if (plans.length === 0) {
+            container.innerHTML = '<div class="empty-state" style="padding:14px;">No hay planes guardados. Agrega uno abajo.</div>';
+            return;
+        }
+        plans.forEach((p, idx) => {
+            const div = document.createElement('div');
+            div.className = 'plan-item';
+            div.innerHTML = `
+                <div class="plan-item-info">
+                    <span class="plan-item-name">${escapeHTML(p.name)}</span>
+                    <span class="plan-item-price">${CURRENCY}${parseFloat(p.price).toFixed(2)} / mes</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button class="btn-secondary btn-sm" onclick="editPlan(${idx})" title="Editar plan">✏️</button>
+                    <button class="btn-secondary btn-sm" onclick="deletePlan(${idx})" title="Eliminar plan">🗑️</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function savePlan() {
+        const idx = parseInt(document.getElementById('editPlanIndex').value, 10);
+        const name = document.getElementById('planNameInput').value.trim();
+        const price = parseFloat(document.getElementById('planPriceInput').value);
+
+        if (!name || isNaN(price) || price < 0) {
+            alert('Ingresa un nombre y un precio válido para el plan.');
+            return;
+        }
+
+        if (idx >= 0 && idx < plans.length) {
+            const oldName = plans[idx].name;
+            plans[idx] = { name, price };
+            // Opcional: actualizar el nombre/precio en clientes del mes actual si el usuario quiere
+            if (oldName !== name && db[selectedMonth] && !isMonthLocked(selectedMonth)) {
+                const matching = db[selectedMonth].filter(c => c.plan === oldName);
+                if (matching.length > 0 && confirm(`¿Actualizar también el nombre y precio de este plan en los ${matching.length} clientes de ${formatMonthName(selectedMonth)}?`)) {
+                    matching.forEach(c => {
+                        c.plan = name;
+                        c.amount = price;
+                    });
+                    writeDB(db);
+                    renderTable();
+                }
+            }
+        } else {
+            plans.push({ name, price });
+        }
+
+        savePlansToStorage(true);
+        resetPlanForm();
+        renderPlansList();
+    }
+
+    function editPlan(idx) {
+        const p = plans[idx];
+        if (!p) return;
+        document.getElementById('editPlanIndex').value = idx;
+        document.getElementById('planNameInput').value = p.name;
+        document.getElementById('planPriceInput').value = p.price;
+        document.getElementById('savePlanBtn').textContent = 'Actualizar Plan';
+        document.getElementById('cancelPlanEditBtn').style.display = 'inline-flex';
+    }
+
+    function deletePlan(idx) {
+        if (confirm(`¿Eliminar el plan "${plans[idx].name}" de la lista? Los clientes ya registrados conservarán su historial.`)) {
+            plans.splice(idx, 1);
+            savePlansToStorage(true);
+            resetPlanForm();
+            renderPlansList();
+        }
+    }
+
+    function resetPlanForm() {
+        document.getElementById('editPlanIndex').value = '-1';
+        document.getElementById('planNameInput').value = '';
+        document.getElementById('planPriceInput').value = '';
+        document.getElementById('savePlanBtn').textContent = '+ Guardar Plan';
+        document.getElementById('cancelPlanEditBtn').style.display = 'none';
+    }
+
+    /* Gestión de Sectores */
+    let returnToClientAfterSector = false;
+
+    function populateSectorSelect(selectedValue = null) {
+        const select = document.getElementById('clientSector');
+        if (!select) return;
+        const currentVal = selectedValue !== null ? selectedValue : select.value;
+        select.innerHTML = '<option value="">-- Sin sector asignado --</option>';
+        sectors.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s;
+            opt.textContent = s;
+            select.appendChild(opt);
+        });
+        if (currentVal) {
+            const exists = Array.from(select.options).some(o => o.value === currentVal);
+            if (!exists) {
+                const legacyOpt = document.createElement('option');
+                legacyOpt.value = currentVal;
+                legacyOpt.textContent = currentVal;
+                select.appendChild(legacyOpt);
+            }
+            select.value = currentVal;
+        }
+    }
+
+    function openSectorsModal(fromClientModal = false) {
+        returnToClientAfterSector = fromClientModal;
+        resetSectorForm();
+        renderSectorsList();
+        document.getElementById('sectorsModal').classList.add('active');
+    }
+
+    function closeSectorsModal() {
+        document.getElementById('sectorsModal').classList.remove('active');
+        if (returnToClientAfterSector) {
+            returnToClientAfterSector = false;
+            populateSectorSelect();
+        }
+    }
+
+    function renderSectorsList() {
+        const container = document.getElementById('sectorsListContainer');
+        container.innerHTML = '';
+        if (sectors.length === 0) {
+            container.innerHTML = '<div class="empty-state" style="padding:14px;">No hay sectores guardados. Agrega uno abajo.</div>';
+            return;
+        }
+        sectors.forEach((s, idx) => {
+            const div = document.createElement('div');
+            div.className = 'plan-item';
+            div.innerHTML = `
+                <div class="plan-item-info">
+                    <span class="plan-item-name">📍 ${escapeHTML(s)}</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button class="btn-secondary btn-sm" onclick="editSectorItem(${idx})" title="Editar sector">✏️</button>
+                    <button class="btn-secondary btn-sm" onclick="deleteSectorItem(${idx})" title="Eliminar sector">🗑️</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function saveSectorItem() {
+        const idx = parseInt(document.getElementById('editSectorIndex').value, 10);
+        const name = document.getElementById('sectorNameInput').value.trim();
+
+        if (!name) {
+            alert('Ingresa el nombre del sector.');
+            return;
+        }
+
+        if (idx >= 0 && idx < sectors.length) {
+            const oldName = sectors[idx];
+            sectors[idx] = name;
+            if (oldName !== name) {
+                Object.keys(db).forEach(ym => {
+                    (db[ym] || []).forEach(c => {
+                        if ((c.sector || '').trim() === oldName) {
+                            c.sector = name;
+                        }
+                    });
+                });
+                writeDB(db, false);
+            }
+        } else {
+            if (!sectors.some(s => s.toLowerCase() === name.toLowerCase())) {
+                sectors.push(name);
+            }
+        }
+
+        saveSectorsToStorage(true);
+        if (returnToClientAfterSector) {
+            populateSectorSelect(name);
+        }
+        resetSectorForm();
+        renderSectorsList();
+    }
+
+    function editSectorItem(idx) {
+        const s = sectors[idx];
+        if (!s) return;
+        document.getElementById('editSectorIndex').value = idx;
+        document.getElementById('sectorNameInput').value = s;
+        document.getElementById('saveSectorBtn').textContent = 'Actualizar Sector';
+        document.getElementById('cancelSectorEditBtn').style.display = 'inline-flex';
+    }
+
+    function deleteSectorItem(idx) {
+        if (confirm(`¿Eliminar el sector "${sectors[idx]}" de la lista? Los clientes ya registrados conservarán su etiqueta.`)) {
+            sectors.splice(idx, 1);
+            saveSectorsToStorage(true);
+            resetSectorForm();
+            renderSectorsList();
+        }
+    }
+
+    function resetSectorForm() {
+        document.getElementById('editSectorIndex').value = '-1';
+        document.getElementById('sectorNameInput').value = '';
+        document.getElementById('saveSectorBtn').textContent = '+ Guardar Sector';
+        document.getElementById('cancelSectorEditBtn').style.display = 'none';
+    }
+
+    function ensureMonthExists(ym) {
+        if (!db[ym]) {
+            db[ym] = [];
+        }
+    }
+
+    function getPreviousYearMonth(ym) {
+        let [y, m] = ym.split('-').map(Number);
+        m -= 1;
+        if (m < 1) {
+            m = 12;
+            y -= 1;
+        }
+        return `${y}-${String(m).padStart(2, '0')}`;
+    }
+
+    function changeMonth(delta) {
+        let [y, m] = selectedMonth.split('-').map(Number);
+        m += delta;
+        if (m > 12) { m = 1; y += 1; }
+        if (m < 1) { m = 12; y -= 1; }
+        selectedMonth = `${y}-${String(m).padStart(2, '0')}`;
+        document.getElementById('monthPicker').value = selectedMonth;
+        renderTable();
+    }
+
+    function onMonthChange() {
+        const val = document.getElementById('monthPicker').value;
+        if (val) {
+            selectedMonth = val;
+            renderTable();
+        }
+    }
+
+    function copyFromPreviousMonth() {
+        if (!guardMonthEditable()) return;
+
+        const prevYM = getPreviousYearMonth(selectedMonth);
+        const prevList = db[prevYM];
+        if (!prevList || prevList.length === 0) {
+            const availableMonths = Object.keys(db).filter(k => k < selectedMonth && db[k].length > 0).sort();
+            if (availableMonths.length === 0) {
+                alert(`No hay clientes registrados en ${formatMonthName(prevYM)} ni en meses anteriores para copiar.`);
+                return;
+            }
+            const lastAvailable = availableMonths[availableMonths.length - 1];
+            if (!confirm(`No hay datos en ${formatMonthName(prevYM)}, pero se encontraron ${db[lastAvailable].length} clientes en ${formatMonthName(lastAvailable)}. ¿Copiarlos a ${formatMonthName(selectedMonth)} como Pendientes?`)) {
+                return;
+            }
+            copyListToSelected(db[lastAvailable]);
+            return;
+        }
+
+        if (!confirm(`¿Copiar ${prevList.length} clientes de ${formatMonthName(prevYM)} a ${formatMonthName(selectedMonth)} con estado "Pendiente"?`)) {
+            return;
+        }
+        copyListToSelected(prevList);
+    }
+
+    function copyListToSelected(sourceList) {
+        ensureMonthExists(selectedMonth);
+        const existingNames = new Set(db[selectedMonth].map(c => c.name.toLowerCase()));
+        let addedCount = 0;
+
+        sourceList.forEach(c => {
+            if (!existingNames.has(c.name.toLowerCase())) {
+                db[selectedMonth].push({
+                    ...c,
+                    id: Date.now() + Math.random(),
+                    status: 'Pendiente',
+                    paymentDate: ''
+                });
+                addedCount++;
+            }
+        });
+
+        writeDB(db);
+        renderTable();
+        alert(`Se copiaron ${addedCount} clientes al mes de ${formatMonthName(selectedMonth)}.`);
+    }
+
+    function renderTable() {
+        document.getElementById('monthPicker').value = selectedMonth;
+        document.getElementById('currentMonthLabel').textContent = formatMonthName(selectedMonth);
+
+        const locked = isMonthLocked(selectedMonth);
+        const lockBadge = document.getElementById('monthLockStatus');
+        const toggleLockBtn = document.getElementById('toggleLockBtn');
+        const addBtn = document.getElementById('addClientBtn');
+
+        if (locked) {
+            lockBadge.className = 'lock-badge locked';
+            lockBadge.textContent = '🔒 Mes protegido (Solo lectura)';
+            toggleLockBtn.textContent = '🔓 Desbloquear mes';
+            addBtn.style.opacity = '0.6';
+        } else {
+            lockBadge.className = 'lock-badge unlocked';
+            lockBadge.textContent = '🔓 Mes abierto';
+            toggleLockBtn.textContent = '🔒 Proteger mes';
+            addBtn.style.opacity = '1';
+        }
+
+        const clients = db[selectedMonth] || [];
+        const tbody = document.getElementById('tableBody');
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const sectorFilterEl = document.getElementById('sectorFilter');
+        const sectorFilter = sectorFilterEl ? sectorFilterEl.value : 'Todos';
+        const statusFilter = document.getElementById('statusFilter').value;
+
+        populateSectorControls(clients, sectorFilter);
+
+        tbody.innerHTML = '';
+
+        let totalPaid = 0;
+        let totalPending = 0;
+        let totalOverdue = 0;
+
+        clients.forEach(c => {
+            const amt = parseFloat(c.amount) || 0;
+            if (c.status === 'Pagado') totalPaid += amt;
+            else if (c.status === 'Vencido') totalOverdue += amt;
+            else totalPending += amt;
+        });
+
+        document.getElementById('stat-total').textContent = clients.length;
+        document.getElementById('stat-paid').textContent = `${CURRENCY}${totalPaid.toFixed(2)}`;
+        document.getElementById('stat-pending').textContent = `${CURRENCY}${totalPending.toFixed(2)}`;
+        document.getElementById('stat-overdue').textContent = `${CURRENCY}${totalOverdue.toFixed(2)}`;
+        const totalExpected = totalPaid + totalPending + totalOverdue;
+        const rate = totalExpected > 0 ? Math.round((totalPaid / totalExpected) * 100) : 0;
+        document.getElementById('stat-rate').textContent = `${rate}%`;
+
+        const activeSectorFilter = sectorFilterEl ? sectorFilterEl.value : 'Todos';
+        const filtered = clients.filter(c => {
+            const sectorVal = (c.sector || '').toLowerCase();
+            const matchesSearch =
+                c.name.toLowerCase().includes(search) ||
+                sectorVal.includes(search) ||
+                c.address.toLowerCase().includes(search) ||
+                (c.phone && c.phone.toLowerCase().includes(search));
+            const matchesSector = activeSectorFilter === 'Todos' || (c.sector || '').trim() === activeSectorFilter;
+            const matchesStatus = statusFilter === 'Todos' || c.status === statusFilter;
+            return matchesSearch && matchesSector && matchesStatus;
+        });
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="13" class="empty-state">No hay registros en <strong>${formatMonthName(selectedMonth)}</strong>. Usa "+ Agregar Cliente" o "Copiar clientes del mes anterior".</td></tr>`;
+            return;
+        }
+
+        filtered.forEach((client, index) => {
+            const cleanPhone = (client.phone || '').replace(/\D/g, '');
+            const waBtn = cleanPhone
+                ? `<button class="btn-whatsapp btn-sm" onclick="sendWhatsApp('${client.id}')" title="Enviar recordatorio WhatsApp">💬</button>`
+                : '';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td><strong>${escapeHTML(client.name)}</strong></td>
+                <td>${escapeHTML(client.phone || '-')}</td>
+                <td>${client.sector ? `<span style="background:var(--primary-soft);color:var(--primary-dark);border:1px solid var(--primary-border);padding:2px 8px;border-radius:999px;font-size:0.78rem;font-weight:600;white-space:nowrap;">${escapeHTML(client.sector)}</span>` : '-'}</td>
+                <td>${escapeHTML(client.address)}</td>
+                <td>${escapeHTML(client.plan)}</td>
+                <td><strong>${CURRENCY}${parseFloat(client.amount).toFixed(2)}</strong></td>
+                <td style="text-align:center;">${client.cutDay ? 'Día ' + escapeHTML(client.cutDay) : '-'}</td>
+                <td>
+                    <span class="badge badge-${client.status}" onclick="toggleStatus(${client.id})" title="Toca para cambiar estado">
+                        ${client.status}
+                    </span>
+                </td>
+                <td>${formatDisplayDate(client.paymentDate)}</td>
+                <td style="white-space: nowrap;">
+                    ${client.mapsUrl ? `<button class="btn-maps btn-sm" onclick="openClientMap('${client.id}')" title="Abrir ubicación en Google Maps">📍 Mapa</button>` : ''}
+                    ${client.photo ? `<img src="${client.photo}" class="thumb-cell-img" onclick="openPhotoLightbox('${client.photo}', '${escapeHTML(client.name)} - ${escapeHTML(client.sector || client.address)}')" title="Ver foto de referencia">` : ''}
+                    ${(!client.mapsUrl && !client.photo) ? '<span style="color:var(--text-muted);font-size:0.8rem;">-</span>' : ''}
+                </td>
+                <td>${escapeHTML(client.notes || '')}</td>
+                <td style="white-space: nowrap;">
+                    ${waBtn}
+                    ${client.mapsUrl ? `<button class="btn-secondary btn-sm" onclick="shareTechLocation('${client.id}')" title="Enviar ubicación al técnico por WhatsApp">🛠️📍</button>` : ''}
+                    <button class="btn-secondary btn-sm" onclick="editClient(${client.id})" title="Editar">✏️</button>
+                    <button class="btn-secondary btn-sm" onclick="deleteClient(${client.id})" title="Eliminar">🗑️</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function toggleStatus(id) {
+        if (!guardMonthEditable()) return;
+        const clients = db[selectedMonth] || [];
+        const client = clients.find(c => c.id == id);
+        if (!client) return;
+
+        if (client.status === 'Pendiente') {
+            client.status = 'Pagado';
+            client.paymentDate = getTodayISO();
+        } else if (client.status === 'Pagado') {
+            client.status = 'Vencido';
+            client.paymentDate = '';
+        } else {
+            client.status = 'Pendiente';
+            client.paymentDate = '';
+        }
+        writeDB(db);
+        renderTable();
+    }
+
+    function sendWhatsApp(id) {
+        const clients = db[selectedMonth] || [];
+        const client = clients.find(c => c.id == id);
+        if (!client || !client.phone) return;
+
+        let phone = client.phone.replace(/\D/g, '');
+        if (phone.length === 8) phone = '502' + phone;
+
+        const monthLabel = formatMonthName(selectedMonth);
+        const msg = client.status === 'Pagado'
+            ? `Hola ${client.name}, confirmamos tu pago de ${CURRENCY}${parseFloat(client.amount).toFixed(2)} correspondiente al servicio de Internet de ${monthLabel}. ¡Gracias!`
+            : `Hola ${client.name}, te recordamos tu mensualidad de Internet (${client.plan}) de ${monthLabel} por ${CURRENCY}${parseFloat(client.amount).toFixed(2)}. ¡Gracias!`;
+
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openModal(isEdit = false) {
+        if (!guardMonthEditable()) return;
+        populatePlanSelect();
+        populateSectorSelect();
+        document.getElementById('clientModal').classList.add('active');
+        if (!isEdit) {
+            document.getElementById('modalTitle').textContent = `Nuevo Cliente (${formatMonthName(selectedMonth)})`;
+            document.getElementById('clientId').value = '';
+            document.getElementById('clientName').value = '';
+            document.getElementById('clientPhone').value = '';
+            document.getElementById('clientCutDay').value = '';
+            document.getElementById('clientSector').value = '';
+            document.getElementById('clientAddress').value = '';
+            document.getElementById('clientMapsUrl').value = '';
+            clearClientPhoto();
+            if (plans.length > 0) {
+                document.getElementById('clientPlan').value = plans[0].name;
+                document.getElementById('clientAmount').value = plans[0].price;
+            } else {
+                document.getElementById('clientPlan').value = 'Personalizado';
+                document.getElementById('clientAmount').value = '150';
+            }
+            document.getElementById('clientStatus').value = 'Pendiente';
+            document.getElementById('clientPaymentDate').value = '';
+            document.getElementById('clientNotes').value = '';
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('clientModal').classList.remove('active');
+    }
+
+    function togglePaymentDateField() {
+        const status = document.getElementById('clientStatus').value;
+        const dateInput = document.getElementById('clientPaymentDate');
+        if (status === 'Pagado' && !dateInput.value) {
+            dateInput.value = getTodayISO();
+        } else if (status !== 'Pagado') {
+            dateInput.value = '';
+        }
+    }
+
+    function updateDefaultPrice() {
+        const selectedName = document.getElementById('clientPlan').value;
+        const found = plans.find(p => p.name === selectedName);
+        if (found) {
+            document.getElementById('clientAmount').value = found.price;
+        }
+    }
+
+    function saveClient() {
+        if (!guardMonthEditable()) return;
+        const id = document.getElementById('clientId').value;
+        const name = document.getElementById('clientName').value.trim();
+        const phone = document.getElementById('clientPhone').value.trim();
+        const cutDay = document.getElementById('clientCutDay').value.trim();
+        const sector = document.getElementById('clientSector').value.trim();
+        const address = document.getElementById('clientAddress').value.trim();
+        const mapsUrl = normalizeMapsInput(document.getElementById('clientMapsUrl').value.trim());
+        const photo = document.getElementById('clientPhotoData').value || '';
+        const plan = document.getElementById('clientPlan').value;
+        const amount = parseFloat(document.getElementById('clientAmount').value) || 0;
+        const status = document.getElementById('clientStatus').value;
+        let paymentDate = document.getElementById('clientPaymentDate').value;
+        const notes = document.getElementById('clientNotes').value.trim();
+
+        if (!name || !address) {
+            alert('Por favor ingresa al menos el nombre y la dirección.');
+            return;
+        }
+
+        if (status === 'Pagado' && !paymentDate) {
+            paymentDate = getTodayISO();
+        }
+
+        ensureMonthExists(selectedMonth);
+        const clients = db[selectedMonth];
+
+        if (id) {
+            const index = clients.findIndex(c => c.id == id);
+            if (index !== -1) {
+                clients[index] = {
+                    ...clients[index],
+                    name, phone, cutDay, sector, address, mapsUrl, photo, plan, amount, status, paymentDate, notes
+                };
+            }
+        } else {
+            clients.push({
+                id: Date.now(),
+                name, phone, cutDay, sector, address, mapsUrl, photo, plan, amount, status, paymentDate, notes
+            });
+        }
+
+        closeModal();
+        writeDB(db);
+        renderTable();
+    }
+
+    function editClient(id) {
+        if (!guardMonthEditable()) return;
+        const clients = db[selectedMonth] || [];
+        const client = clients.find(c => c.id == id);
+        if (!client) return;
+
+        populatePlanSelect(client.plan);
+        populateSectorSelect(client.sector || '');
+        document.getElementById('modalTitle').textContent = `Editar Cliente (${formatMonthName(selectedMonth)})`;
+        document.getElementById('clientId').value = client.id;
+        document.getElementById('clientName').value = client.name;
+        document.getElementById('clientPhone').value = client.phone || '';
+        document.getElementById('clientCutDay').value = client.cutDay || '';
+        document.getElementById('clientSector').value = client.sector || '';
+        document.getElementById('clientAddress').value = client.address;
+        document.getElementById('clientMapsUrl').value = client.mapsUrl || '';
+        if (client.photo) {
+            document.getElementById('clientPhotoData').value = client.photo;
+            document.getElementById('clientPhotoPreview').src = client.photo;
+            document.getElementById('photoPreviewContainer').style.display = 'flex';
+        } else {
+            clearClientPhoto();
+        }
+        document.getElementById('clientAmount').value = client.amount;
+        document.getElementById('clientStatus').value = client.status;
+        document.getElementById('clientPaymentDate').value = client.paymentDate || '';
+        document.getElementById('clientNotes').value = client.notes || '';
+
+        openModal(true);
+    }
+
+    function deleteClient(id) {
+        if (!guardMonthEditable()) return;
+        if (confirm(`¿Seguro que deseas eliminar este cliente únicamente de ${formatMonthName(selectedMonth)}? Los meses anteriores no se modificarán.`)) {
+            db[selectedMonth] = (db[selectedMonth] || []).filter(c => c.id != id);
+            writeDB(db);
+            renderTable();
+        }
+    }
+
+    function buildMasterPayload() {
+        return JSON.stringify({
+            app: 'NEXA',
+            updatedAt: new Date().toISOString(),
+            totalMonths: Object.keys(db).length,
+            plans: plans,
+            sectors: sectors,
+            months: db
+        }, null, 2);
+    }
+
+    async function saveMasterFile() {
+        const jsonContent = buildMasterPayload();
+
+        if ('showSaveFilePicker' in window) {
+            try {
+                if (!fileHandle) {
+                    fileHandle = await window.showSaveFilePicker({
+                        suggestedName: MASTER_FILENAME,
+                        types: [{
+                            description: 'Archivo de Respaldo NEXA',
+                            accept: { 'application/json': ['.json'] }
+                        }]
+                    });
+                }
+                const writable = await fileHandle.createWritable();
+                await writable.write(jsonContent);
+                await writable.close();
+                document.getElementById('linkedFileLabel').textContent = `📁 Archivo vinculado: ${fileHandle.name}`;
+                markUnsaved(false);
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+                fileHandle = null;
+            }
+        }
+
+        const file = new File([jsonContent], MASTER_FILENAME, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({
+                    files: [file],
+                    title: 'NEXA'
+                });
+                document.getElementById('linkedFileLabel').textContent = `📁 Archivo: ${MASTER_FILENAME} (Toca "Reemplazar" en Archivos)`;
+                markUnsaved(false);
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+        }
+
+        const blob = new Blob([jsonContent], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = MASTER_FILENAME;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        document.getElementById('linkedFileLabel').textContent = `📁 Guardado como: ${MASTER_FILENAME}`;
+        markUnsaved(false);
+    }
+
+    function importJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (parsed && Array.isArray(parsed.plans) && parsed.plans.length > 0) {
+                    plans = parsed.plans;
+                    savePlansToStorage(false);
+                }
+                if (parsed && Array.isArray(parsed.sectors) && parsed.sectors.length > 0) {
+                    sectors = parsed.sectors;
+                    saveSectorsToStorage(false);
+                }
+                const importedMonths = (parsed && parsed.months && typeof parsed.months === 'object') ? parsed.months : parsed;
+
+                if (importedMonths && typeof importedMonths === 'object' && !Array.isArray(importedMonths)) {
+                    db = { ...db, ...importedMonths };
+                    writeDB(db, false);
+                    renderTable();
+                    document.getElementById('linkedFileLabel').textContent = `📁 Cargado desde: ${file.name}`;
+                    alert(`¡Archivo cargado! Se conservan todos los meses registrados (${Object.keys(db).length} meses en total).`);
+                } else if (Array.isArray(importedMonths)) {
+                    db[selectedMonth] = importedMonths;
+                    writeDB(db, false);
+                    renderTable();
+                    alert('¡Datos restaurados en el mes seleccionado!');
+                } else {
+                    alert('El archivo no tiene el formato correcto.');
+                }
+            } catch (err) {
+                alert('Error al leer el archivo de respaldo.');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    function exportCSV() {
+        let csv = 'Mes,Cliente,Telefono,Sector,Direccion,GoogleMaps,Plan,Monto,Dia Corte,Estado,Fecha Pago,Notas\n';
+        const sortedMonths = Object.keys(db).sort();
+        sortedMonths.forEach(ym => {
+            (db[ym] || []).forEach(c => {
+                csv += `"${formatMonthName(ym)}","${c.name.replace(/"/g, '""')}","${(c.phone || '').replace(/"/g, '""')}","${(c.sector || '').replace(/"/g, '""')}","${c.address.replace(/"/g, '""')}","${(c.mapsUrl || '').replace(/"/g, '""')}","${c.plan}",${c.amount},"${c.cutDay || ''}","${c.status}","${formatDisplayDate(c.paymentDate)}","${(c.notes || '').replace(/"/g, '""')}"\n`;
+            });
+        });
+        const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `NEXA_historial_${getTodayISO()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function populateSectorControls(currentClients, currentSelection = 'Todos') {
+        const sectorSet = new Set(sectors.map(s => s.trim()).filter(Boolean));
+        Object.values(db).forEach(list => {
+            if (Array.isArray(list)) {
+                list.forEach(c => {
+                    const s = (c.sector || '').trim();
+                    if (s) sectorSet.add(s);
+                });
+            }
+        });
+        (currentClients || []).forEach(c => {
+            const s = (c.sector || '').trim();
+            if (s) sectorSet.add(s);
+        });
+        const sortedSectors = Array.from(sectorSet).sort((a, b) => a.localeCompare(b, 'es'));
+
+        const filterSelect = document.getElementById('sectorFilter');
+        if (filterSelect) {
+            filterSelect.innerHTML = '<option value="Todos">Todos los sectores</option>' +
+                sortedSectors.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+            filterSelect.value = sortedSectors.includes(currentSelection) ? currentSelection : 'Todos';
+        }
+    }
+
+    /* Utilidades Google Maps para Técnicos */
+    function normalizeMapsInput(raw) {
+        if (!raw) return '';
+        if (/^https?:\/\//i.test(raw)) return raw;
+        const coordMatch = raw.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+        if (coordMatch) {
+            return `https://www.google.com/maps?q=${coordMatch[1]},${coordMatch[2]}`;
+        }
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(raw)}`;
+    }
+
+    function captureCurrentGPS() {
+        if (!navigator.geolocation) {
+            alert('Tu navegador o dispositivo no soporta GPS.');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude.toFixed(6);
+                const lng = pos.coords.longitude.toFixed(6);
+                document.getElementById('clientMapsUrl').value = `https://www.google.com/maps?q=${lat},${lng}`;
+            },
+            () => {
+                alert('No se pudo obtener la ubicación GPS. Verifica los permisos de ubicación.');
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    }
+
+    function previewMapsInput() {
+        const raw = document.getElementById('clientMapsUrl').value.trim();
+        if (!raw) {
+            alert('Pega primero un enlace de Google Maps, coordenadas o usa el botón GPS.');
+            return;
+        }
+        window.open(normalizeMapsInput(raw), '_blank');
+    }
+
+    function openClientMap(id) {
+        const clients = db[selectedMonth] || [];
+        const client = clients.find(c => c.id == id);
+        if (!client || !client.mapsUrl) return;
+        window.open(normalizeMapsInput(client.mapsUrl), '_blank');
+    }
+
+    function shareTechLocation(id) {
+        const clients = db[selectedMonth] || [];
+        const client = clients.find(c => c.id == id);
+        if (!client || !client.mapsUrl) return;
+        const mapLink = normalizeMapsInput(client.mapsUrl);
+        const lines = [
+            `🛠️ *Ubicación de Cliente — NEXA*`,
+            `👤 *Cliente:* ${client.name}`,
+            client.phone ? `📞 *Tel:* ${client.phone}` : '',
+            client.sector ? `📍 *Sector:* ${client.sector}` : '',
+            `🏠 *Dirección:* ${client.address}`,
+            `🗺️ *Google Maps:* ${mapLink}`
+        ].filter(Boolean).join('\n');
+        window.open(`https://wa.me/?text=${encodeURIComponent(lines)}`, '_blank');
+    }
+
+    /* Foto de referencia con compresión ligera para no saturar almacenamiento */
+    function handlePhotoUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const maxSide = 720;
+                let w = img.width;
+                let h = img.height;
+                if (w > maxSide || h > maxSide) {
+                    if (w > h) {
+                        h = Math.round((h * maxSide) / w);
+                        w = maxSide;
+                    } else {
+                        w = Math.round((w * maxSide) / h);
+                        h = maxSide;
+                    }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                document.getElementById('clientPhotoData').value = compressedDataUrl;
+                document.getElementById('clientPhotoPreview').src = compressedDataUrl;
+                document.getElementById('photoPreviewContainer').style.display = 'flex';
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearClientPhoto() {
+        document.getElementById('clientPhotoData').value = '';
+        document.getElementById('clientPhotoPreview').src = '';
+        document.getElementById('clientPhotoInput').value = '';
+        document.getElementById('photoPreviewContainer').style.display = 'none';
+    }
+
+    function openPhotoLightbox(src, caption) {
+        if (!src) return;
+        document.getElementById('lightboxImg').src = src;
+        document.getElementById('lightboxCaption').textContent = caption || 'Foto de referencia';
+        document.getElementById('photoLightbox').classList.add('active');
+    }
+
+    function closePhotoLightbox() {
+        document.getElementById('photoLightbox').classList.remove('active');
+    }
+
+    function escapeHTML(str) {
+        return String(str).replace(/[&<>'"]/g, tag => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        }[tag]));
+    }
+
+    document.getElementById('clientModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    document.getElementById('plansModal').addEventListener('click', function(e) {
+        if (e.target === this) closePlansModal();
+    });
+
+    document.getElementById('sectorsModal').addEventListener('click', function(e) {
+        if (e.target === this) closeSectorsModal();
+    });
+
+    populatePlanSelect();
+    populateSectorSelect();
+    renderTable();
+</script>
+
+</body>
+</html>
